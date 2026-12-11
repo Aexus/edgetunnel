@@ -11,4 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Cloudflare Pages Deploy Hook
-        run: curl -fsSL -X POST "${{ secrets.CF_DEPLOY_HOOK }}"
+        run: |
+          code=$(curl -sS -o /tmp/cf_resp.txt -w "%{http_code}" -X POST "${{ secrets.CF_DEPLOY_HOOK }}")
+          cat /tmp/cf_resp.txt
+          echo ""
+          echo "HTTP_CODE=$code"
+          [ "$code" -ge 200 ] && [ "$code" -lt 300 ]
